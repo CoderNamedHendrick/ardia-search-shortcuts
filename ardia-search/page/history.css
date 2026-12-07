@@ -1,0 +1,27 @@
+.domain-table { width:100%; border-collapse:collapse; table-layout:fixed; margin:18px 0 12px; }
+.domain-table th { text-align:left; font-size:12px; font-weight:400; color:var(--muted); padding:12px 4px; border-bottom:1px solid var(--line); }
+.domain-table th:first-child { width:30%; }
+.domain-table th:last-child { width:110px; }
+.domain-table td { height:49px; padding:12px 4px; border-bottom:1px solid var(--line); font-size:13px; font-weight:400; }
+.domain-table td span { vertical-align:middle; overflow-wrap:anywhere; }
+.domain-table svg { width:16px; height:16px; margin-right:12px; vertical-align:middle; fill:none; stroke:var(--muted); stroke-width:1.6; }
+.domain-table img { width:16px; height:16px; object-fit:contain; margin-right:12px; vertical-align:middle; }
+.domain-table .query-url { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; padding-right:24px; color:var(--muted); }
+.domain-table .activate-cell { text-align:right; }
+.domain-table .unavailable { color:var(--muted); font-size:12px; }
+#activate-dialog { width:min(520px,calc(100vw - 32px)); max-width:520px; }
+#activate-dialog .actions { justify-content:flex-end; }
+#activation-error { color:#e57373; margin:0; }
+.sr-only { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+.domain:hover { background:var(--hover); }
+.list-fold { display:flex; align-items:center; justify-content:space-between; width:100%; border:0; border-radius:0; padding:12px 4px; color:var(--text); text-align:left; font-weight:400; margin-top:-12px; }
+.list-fold svg { width:18px; height:18px; fill:none; stroke:var(--muted); stroke-width:1.8; transition:transform .15s; }
+.list-fold[aria-expanded="true"] svg { transform:rotate(180deg); }
+.scan-help { margin:12px 0; }
+.scan-help summary { font-size:12px; color:var(--accent); font-weight:400; }
+.scan-help p, #scan-status { font-size:12px; }
+#scan-status { margin:12px 0 0; }
+#domain-count, #count { font-size:12px; color:var(--muted); font-weight:400; margin-left:8px; }
+#manager { margin-top:16px; padding-top:0; }
+
+#toggle-shortcuts { margin-top:0; }

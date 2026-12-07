@@ -1,0 +1,10 @@
+.runtime/
+__pycache__/
+*.pyc
+.DS_Store
+history-domains.json
+history-domains.json.tmp
+ardia-search/page/icons/
+dist/
+.release-stage/
+exports/

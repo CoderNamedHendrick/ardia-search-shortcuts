@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ardia Search Shortcuts Manager</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="history.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="titlebar">
+    <div class="titlebar-brand"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9.5 3-.6 2.3-2 .9-2.1-.7-2 3.5 1.6 1.6v2.8l-1.6 1.6 2 3.5 2.1-.7 2 .9.6 2.3h5l.6-2.3 2-.9 2.1.7 2-3.5-1.6-1.6v-2.8l1.6-1.6-2-3.5-2.1.7-2-.9L14.5 3z"/><circle cx="12" cy="12" r="3"/></svg><h1>Ardia Search Shortcuts Manager</h1></div>
+    <label class="site-filter"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg><input id="filter-domains" type="search" placeholder="Search shortcuts and domains" aria-label="Search shortcuts and domains" autocomplete="off"></label>
+  </header>
+<main>
+  <p class="intro">Find sites you’ve searched before and manage shortcuts for the address bar.</p>
+  <div id="notice" role="status" aria-live="polite"></div>
+  <section><div class="section-heading"><h2>Your shortcuts <span id="count">0</span></h2><div class="actions"><button id="import-arc" type="button" disabled>Import from Arc</button><button id="refresh" class="secondary" type="button">Refresh</button></div></div><div id="searches"><p class="empty">Connecting to Ardia…</p></div><button id="toggle-shortcuts" class="list-fold" type="button" aria-expanded="false" aria-controls="searches" hidden><span>Additional shortcuts</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></button><p id="shortcuts-filter-empty" class="empty" hidden>No shortcuts match your search.</p></section>
+  <details id="manager"><summary>Manage native shortcuts</summary>
+  <aside id="setup" hidden><strong>Connecting to shortcut management…</strong><p>The companion starts automatically when this view opens. If it does not connect, restart Search Shortcuts in Ardia’s plugin settings.</p></aside>
+  <span id="connection" class="status">Connecting…</span>
+  <section class="editor">
+    <div><h2 id="form-title">Add a search</h2><p>Start with pub.dev, or enter your own site.</p><button id="preset" type="button" class="secondary">Use pub.dev example</button></div>
+    <form id="search-form">
+      <label>Site name<input name="name" required maxlength="60" placeholder="pub.dev" autocomplete="off"></label>
+      <label>Shorthand<input name="keyword" required maxlength="32" pattern="@?[A-Za-z0-9][A-Za-z0-9_.-]{0,31}" placeholder="pub" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+      <label class="wide">Search URL<input name="url" required maxlength="2000" placeholder="https://pub.dev/packages?q=%s" autocomplete="off" spellcheck="false"><small>Use <code>%s</code> or <code>{query}</code> where the search terms go.</small></label>
+      <div class="wide preview" id="preview">Example: pub + Space → kaisel → Enter</div>
+      <div class="wide actions"><button id="save" type="submit" disabled>Add search</button><button id="cancel" type="button" class="secondary" hidden>Cancel edit</button></div>
+    </form>
+  </section>
+  <details><summary>Other native search engines <span id="other-count"></span></summary><p>These are read only here. Manage them in Ardia Settings.</p><div id="other-searches"></div></details>
+  </details>
+  <section aria-labelledby="discovery-title">
+    <div class="section-heading"><div><h2 id="discovery-title">Inactive shortcuts <span id="domain-count">0</span></h2><p>Search shortcuts found in your history that haven’t been added to Ardia.</p></div><button id="reload-domains" class="secondary" type="button" disabled>Scan history</button></div>
+    <p id="scan-status" role="status">Loading domain snapshot…</p>
+    <table class="domain-table" aria-label="Inactive search shortcuts"><thead><tr><th scope="col">Domain</th><th scope="col">Query URL</th><th scope="col"><span class="sr-only">Activate shortcut</span></th></tr></thead><tbody id="domains"></tbody></table>
+    <button id="toggle-domains" class="list-fold" type="button" aria-expanded="false" aria-controls="domains" hidden><span>Additional inactive sites</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></button>
+    <p id="filter-empty" class="empty" hidden>No sites match your filter.</p>
+    <details class="scan-help"><summary>About history discovery</summary><p><strong>Scan history</strong> checks up to 20,000 entries in your default Ardia profile. It saves reusable search URLs with the search terms removed. All processing stays on this Mac.</p></details>
+  </section>
+  <footer>Domains are inferred from search-like URLs in history. A match is a candidate, not confirmation that a site supports reusable search shortcuts.</footer>
+</main>
+<dialog id="activate-dialog" aria-labelledby="activate-title"><form id="activate-form"><h2 id="activate-title" class="wide">Activate site search</h2><label class="wide">Site name<input name="name" required maxlength="60"></label><label class="wide">Shorthand<input name="keyword" required maxlength="32" pattern="@?[A-Za-z0-9][A-Za-z0-9_.-]{0,31}" autocomplete="off" spellcheck="false"><small>Type this in the address bar, followed by Space or Tab.</small></label><label class="wide">Query URL<input name="url" required maxlength="2000" spellcheck="false"><small>Inferred from history. Review the URL; %s is replaced by your search terms.</small></label><p id="activation-error" class="wide" role="alert" hidden></p><div class="actions wide"><button id="cancel-activation" type="button">Cancel</button><button id="confirm-activation" type="submit" data-mutation>Activate</button></div></form></dialog>
+<dialog id="remove-dialog"><h2>Remove this search?</h2><p id="remove-name"></p><p>The shorthand will stop working in Ardia.</p><div class="actions"><button id="confirm-remove" class="danger">Remove search</button><button id="cancel-remove" class="secondary">Keep search</button></div></dialog>
+</body></html>

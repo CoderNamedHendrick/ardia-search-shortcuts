@@ -1,0 +1,20 @@
+{
+  "manifest": 2,
+  "name": "ardia-search",
+  "title": "Search Shortcuts",
+  "description": "Discover site searches from history and manage address-bar shortcuts with an on-demand local companion.",
+  "version": "0.1.1",
+  "requires": "0.2.50",
+  "icon": "gearshape",
+  "sidecar": {"run": ["/usr/bin/python3", "helper.py"], "memoryMB": 128},
+  "permissions": {},
+  "contributes": {
+    "commands": [{"name": "manage", "title": "Manage Search Shortcuts", "icon": "gearshape", "open": "tab"}],
+    "panels": [{"id": "default", "title": "Search Shortcuts", "icon": "gearshape", "mode": "tab", "file": "page/index.html"}],
+    "tools": [
+      {"name": "poll", "title": "Sync search companion", "description": "Local companion synchronizes native searches and receives a queued page action."},
+      {"name": "complete", "title": "Complete search action", "description": "Local companion reports the result of a queued page action."},
+      {"name": "diagnostics", "title": "Search manager diagnostics", "description": "Read connection state and pending actions."}
+    ]
+  }
+}
