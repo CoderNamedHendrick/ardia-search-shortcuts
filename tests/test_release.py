@@ -4,9 +4,9 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from companion import Companion
+from search_companion.companion import Companion
 from install import install_plugin
-from release_support import PLUGIN_FILES, atomic_write, find_ardia
+from search_companion.release_support import PLUGIN_FILES, atomic_write, find_ardia
 
 
 class ReleaseTests(unittest.TestCase):
@@ -54,7 +54,7 @@ class ReleaseTests(unittest.TestCase):
             cli = Path(folder) / '.local/bin/ardia'
             cli.parent.mkdir(parents=True)
             cli.write_text('installed CLI')
-            with patch('release_support.shutil.which', return_value=None), patch('release_support.Path.home', return_value=Path(folder)):
+            with patch('search_companion.release_support.shutil.which', return_value=None), patch('search_companion.release_support.Path.home', return_value=Path(folder)):
                 self.assertEqual(find_ardia(), str(cli))
 
     def test_invalid_state_is_not_overwritten(self):
@@ -74,19 +74,3 @@ class ReleaseTests(unittest.TestCase):
                 self.assertTrue(client.execute({'id': 'scan-test', 'action': 'scan', 'data': {}})['ok'])
                 scan.assert_called_once()
                 native.assert_not_called()
-
-    def test_bridge_rejects_malformed_payloads(self):
-        import importlib.util
-        spec = importlib.util.spec_from_file_location('release_helper', Path(__file__).parents[1] / 'ardia-search/helper.py')
-        module = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(module)
-        sent = []
-        bridge = module.Bridge(sent.append)
-        bridge.handle({'call': 'c1', 'tool': 'poll', 'caller': {'kind': 'cli'}, 'input': {}})
-        bridge.handle({'pageMessage': {'action': 'add', 'data': []}, 'view': 'v1'})
-        self.assertFalse(bridge.queue)
-        self.assertFalse(sent[-1]['params']['message']['ok'])
-        for action in ('edit', 'remove'):
-            bridge.handle({'pageMessage': {'action': action, 'data': {'id': []}}})
-            self.assertFalse(bridge.queue)
-            self.assertFalse(sent[-1]['params']['message']['ok'])

@@ -9,11 +9,11 @@ import re
 import subprocess
 import time
 from urllib.parse import urlsplit
-from release_support import atomic_write, find_ardia, private_directory
+from .release_support import atomic_write, find_ardia, private_directory
 
 RECEIPT_LIMIT = 128
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parents[1]
 
 
 def activation_is_fresh(path, timeout=12):
@@ -90,7 +90,7 @@ class Companion:
                 self.command(['tabs', 'icon', tab['id'], 'symbol:gearshape', '--json'])
 
     def scan_history(self):
-        from discover import scan, cached_icons, publish
+        from .discover import scan, cached_icons, publish
         snapshot = scan(self.call)
         icons = cached_icons(snapshot['domains'], self.call)
         snapshot['icons'] = {domain: 'icons/' + domain + '.png' for domain in icons}
@@ -102,7 +102,7 @@ class Companion:
         return {'ok': True, 'message': 'History scan complete.', 'refreshDomains': True}
 
     def import_arc(self, op_id):
-        from export_arc import DEFAULT_DATA_DIR, build_export
+        from .export_arc import DEFAULT_DATA_DIR, build_export
 
         progress = self.state['operations'].get(op_id)
         if progress is None:
@@ -155,7 +155,7 @@ class Companion:
             return self.finish(op_id, result)
         if operation.get('action') == 'export-arc':
             try:
-                from export_arc import DEFAULT_DATA_DIR, build_export, write_export
+                from .export_arc import DEFAULT_DATA_DIR, build_export, write_export
                 import hashlib
                 token = hashlib.sha256(op_id.encode()).hexdigest()[:16]
                 destination = Path.home() / 'Downloads' / ('Arc Search Shortcuts-' + token + '.json')

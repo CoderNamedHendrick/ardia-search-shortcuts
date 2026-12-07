@@ -12,7 +12,7 @@ from pathlib import Path
 import subprocess
 import time
 from urllib.parse import parse_qsl, unquote, urlsplit, urlencode, urlunsplit
-from release_support import atomic_write, find_ardia, private_directory
+from .release_support import atomic_write, find_ardia, private_directory
 
 ROOT = Path(__file__).resolve().parent
 SEARCH_KEYS = {'q', 'query', 'search', 'search_query', 'searchquery', 'searchterm',

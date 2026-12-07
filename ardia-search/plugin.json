@@ -6,8 +6,9 @@
   "version": "0.1.1",
   "requires": "0.2.50",
   "icon": "gearshape",
-  "sidecar": {"run": ["/usr/bin/python3", "helper.py"], "memoryMB": 128},
-  "permissions": {},
+  "main": "main.js",
+  "activationEvents": ["onStartupFinished"],
+  "permissions": {"storage": true},
   "contributes": {
     "commands": [{"name": "manage", "title": "Manage Search Shortcuts", "icon": "gearshape", "open": "tab"}],
     "panels": [{"id": "default", "title": "Search Shortcuts", "icon": "gearshape", "mode": "tab", "file": "page/index.html"}],

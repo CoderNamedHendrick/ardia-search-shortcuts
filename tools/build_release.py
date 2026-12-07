@@ -11,13 +11,15 @@ import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from release_support import PLUGIN_FILES, find_ardia
+from search_companion.release_support import PLUGIN_FILES, find_ardia
 
 RELEASE_FILES = (
     'README.md', 'LICENSE', 'CHANGELOG.md', 'PRIVACY.md', 'RELEASE_CHECKS.md',
+    'src/main.ts', 'docs/screenshots/search-shortcuts.png', 'docs/screenshots/activate-shortcut.png',
     'Install.command', 'Uninstall.command', 'install.py', 'install_companion.py',
-    'companion.py', 'discover.py', 'release_support.py', 'export_arc.py', 'tools/build_release.py',
-    'tests/test_arc_export.py', 'tests/test_activation.py', 'tests/test_companion.py', 'tests/test_discovery.py', 'tests/test_release.py',
+    'search_companion/__init__.py', 'search_companion/companion.py', 'search_companion/discover.py',
+    'search_companion/release_support.py', 'search_companion/export_arc.py', 'tools/build_release.py',
+    'tests/test_bridge.py', 'tests/test_arc_export.py', 'tests/test_activation.py', 'tests/test_companion.py', 'tests/test_discovery.py', 'tests/test_release.py',
 ) + tuple('ardia-search/' + name for name in PLUGIN_FILES)
 
 

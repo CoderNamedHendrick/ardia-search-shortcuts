@@ -13,3 +13,24 @@ curl -fsSL https://raw.githubusercontent.com/CoderNamedHendrick/ardia-search-sho
 ```
 
 Open **Manage Search Shortcuts** from Ardia’s command bar or enter `ardia://ardia-search`. To update, run the new version’s curl command and restart Search Shortcuts in Ardia’s plugin settings. To uninstall, append `-s -- --uninstall` after `sh` in the command above. Your native shortcuts are preserved. [Release notes](CHANGELOG.md)
+
+## Screenshots
+
+The manager shows saved shortcuts and sites you can activate. These examples use sample data.
+
+![Shortcut manager showing pub.dev and three suggested site searches](docs/screenshots/search-shortcuts.png)
+
+Choose **Activate** to review the shorthand and query URL before adding a site.
+
+![Activation dialog for GitHub with an editable shorthand and query URL](docs/screenshots/activate-shortcut.png)
+
+## Build the plugin entry point
+
+The TypeScript source is in `src/main.ts`. The release includes the compiled JavaScript. Only contributors rebuilding the entry point need Node.js, esbuild, and the Ardia SDK source. From the repository root, point `ARDIA_SDK` at `packages/plugin-sdk` in an Ardia v0.2.50 checkout and run:
+
+```sh
+npx --yes esbuild@0.27.3 src/main.ts --bundle --target=safari16 --format=iife \
+  --minify-whitespace --alias:@ardia/plugin-sdk="$ARDIA_SDK/src/index.ts" \
+  --banner:js='/* Includes @ardia/plugin-sdk. Copyright 2026 Mantra Patel. See SDK-LICENSE.txt. */' \
+  --outfile=ardia-search/main.js
+```

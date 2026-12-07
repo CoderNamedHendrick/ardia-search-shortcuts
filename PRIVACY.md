@@ -10,7 +10,7 @@ Data stays on your Mac:
 
 - The plugin's `page/history-domains.json` and `page/icons/` hold the generated discovery snapshot and icons.
 - `~/Library/Application Support/ArdiaSearchCompanion/` holds companion code, ownership state, operation receipts, an update backup and the local log.
-- Ardia's `PluginData/ardia-search/home/` holds the launcher marker and an empty heartbeat signal.
+- Ardia's private plugin store, `PluginData/ardia-search/storage.json`, holds the view heartbeat timestamp. The launcher watches this file.
 - `~/Library/LaunchAgents/local.ardia-search.companion.plist` registers on-demand startup.
 
 The native plugin helper stays inside Ardia's sandbox. The companion is deliberately a separate, normal user process. While Ardia's CLI control is enabled, a process running as you can access Ardia's full control API. This companion implements history reads, cached icon reads, native shortcut management, local Arc shortcut imports and the gear icon on manager tabs. The installer does not enable CLI control silently, request administrator privileges or modify shell startup files.

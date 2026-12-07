@@ -5,7 +5,7 @@ import shutil
 import tempfile
 
 PLUGIN_FILES = (
-    'plugin.json', 'helper.py', 'page/index.html', 'page/app.js',
+    'plugin.json', 'main.js', 'SDK-LICENSE.txt', 'page/index.html', 'page/app.js',
     'page/style.css', 'page/history.css',
 )
 

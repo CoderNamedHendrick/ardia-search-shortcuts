@@ -4,8 +4,8 @@ import sqlite3
 import tempfile
 import unittest
 from unittest.mock import patch
-from companion import Companion
-from export_arc import build_export, read_keywords, write_export
+from search_companion.companion import Companion
+from search_companion.export_arc import build_export, read_keywords, write_export
 
 
 class ArcExportTests(unittest.TestCase):
@@ -57,7 +57,7 @@ class ArcExportTests(unittest.TestCase):
 
     def test_queued_export_is_idempotent_and_does_not_modify_searches(self):
         client = Companion('unused', self.root / 'state.json')
-        with patch('export_arc.DEFAULT_DATA_DIR', self.root), patch('companion.Path.home', return_value=self.root), patch.object(client, 'call') as native:
+        with patch('search_companion.export_arc.DEFAULT_DATA_DIR', self.root), patch('search_companion.companion.Path.home', return_value=self.root), patch.object(client, 'call') as native:
             operation = {'id': 'export-test', 'action': 'export-arc', 'data': {}}
             result = client.execute(operation)
             self.assertTrue(result['ok'])
@@ -77,7 +77,7 @@ class ArcExportTests(unittest.TestCase):
             engines.append(engine)
             return engine
         operation = {'id': 'one', 'action': 'import-arc', 'data': {}}
-        with patch('export_arc.DEFAULT_DATA_DIR', self.root), patch.object(client, 'call', side_effect=native):
+        with patch('search_companion.export_arc.DEFAULT_DATA_DIR', self.root), patch.object(client, 'call', side_effect=native):
             result = client.execute(operation)
             self.assertIn('Imported 1', result['message'])
             self.assertIn('2 unsupported', result['message'])

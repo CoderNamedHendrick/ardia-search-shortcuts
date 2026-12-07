@@ -3,7 +3,7 @@ import tempfile
 from pathlib import Path
 import unittest
 
-from discover import cached_icons, publish, scan, search_domain, search_template
+from search_companion.discover import cached_icons, publish, scan, search_domain, search_template
 import base64
 
 

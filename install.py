@@ -10,8 +10,8 @@ import sys
 import tempfile
 import time
 
-from discover import protect_history
-from release_support import atomic_write, PLUGIN_FILES, find_ardia, version_tuple
+from search_companion.discover import protect_history
+from search_companion.release_support import atomic_write, PLUGIN_FILES, find_ardia, version_tuple
 
 ROOT = Path(__file__).resolve().parent
 MIN_PYTHON = (3, 9)
@@ -106,7 +106,7 @@ def main():
         if not args.skip_scan:
             print('Scanning local history for reusable search URLs…', flush=True)
             try:
-                run([sys.executable, str(ROOT / 'discover.py')])
+                run([sys.executable, '-m', 'search_companion.discover'], cwd=ROOT)
             except (subprocess.CalledProcessError, subprocess.TimeoutExpired):
                 print('Installation succeeded, but history scanning failed. Retry with Scan history in the manager.', flush=True)
         print('Ready. Open ardia://ardia-search. When updating, restart Search Shortcuts in Ardia Settings → Plugins once.', flush=True)

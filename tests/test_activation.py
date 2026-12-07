@@ -4,7 +4,7 @@ import tempfile
 import time
 import unittest
 
-from companion import activation_is_fresh
+from search_companion.companion import activation_is_fresh
 from install_companion import launch_config
 
 
@@ -20,7 +20,9 @@ class ActivationTests(unittest.TestCase):
             self.assertFalse(activation_is_fresh(signal))
 
     def test_launcher_is_on_demand_and_has_no_shell(self):
-        config = launch_config('/usr/bin/python3', '/tmp/companion.py', '/tmp/ardia', Path('/tmp/runtime'), Path('/tmp/wake'))
+        config = launch_config('/usr/bin/python3', '/tmp/ardia', Path('/tmp/runtime'), Path('/tmp/wake'))
+        self.assertEqual(config['WorkingDirectory'], '/tmp/runtime')
+        self.assertEqual(config['ProgramArguments'][1:3], ['-m', 'search_companion.companion'])
         self.assertFalse(config['KeepAlive'])
         self.assertFalse(config['RunAtLoad'])
         self.assertEqual(config['WatchPaths'], ['/tmp/wake'])

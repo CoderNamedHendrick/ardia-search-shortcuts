@@ -1,16 +1,10 @@
 import copy
-import importlib.util
 from pathlib import Path
 import tempfile
 import unittest
 from unittest.mock import Mock
 
-from companion import Companion, RECEIPT_LIMIT, fields, signature
-
-spec = importlib.util.spec_from_file_location('helper', Path(__file__).parents[1] / 'ardia-search/helper.py')
-helper = importlib.util.module_from_spec(spec)
-spec.loader.exec_module(helper)
-
+from search_companion.companion import Companion, RECEIPT_LIMIT, fields, signature
 
 class CompanionTests(unittest.TestCase):
     def setUp(self):
@@ -118,19 +112,6 @@ class CompanionTests(unittest.TestCase):
         for keyword in ['two words', '@', 'bad/shortcut', 'bad:shortcut']:
             with self.assertRaises(ValueError):
                 fields({**self.value, 'keyword': keyword})
-
-    def test_bridge_requires_companion_and_cli_caller(self):
-        sent = []
-        bridge = helper.Bridge(sent.append)
-        bridge.handle({'pageMessage': {'action': 'add', 'data': self.value}, 'view': 'v1'})
-        self.assertFalse(bridge.queue)
-        self.assertFalse(sent[-1]['params']['message']['ok'])
-        bridge.handle({'call': 'c1', 'tool': 'poll', 'caller': {'kind': 'plugin'}, 'input': {}})
-        self.assertIn('error', sent[-1]['params'])
-        bridge.handle({'call': 'c2', 'tool': 'poll', 'caller': {'kind': 'cli'}, 'input': {'engines': []}})
-        bridge.handle({'pageMessage': {'action': 'add', 'data': self.value}, 'view': 'v1'})
-        self.assertEqual(len(bridge.queue), 1)
-
 
 if __name__ == '__main__':
     unittest.main()
