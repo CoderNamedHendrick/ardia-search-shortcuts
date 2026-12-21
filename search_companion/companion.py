@@ -54,6 +54,7 @@ class Companion:
         if not isinstance(self.state, dict) or not isinstance(self.state.get('managed'), dict) or not isinstance(self.state.get('operations'), dict):
             raise ValueError('Companion state is invalid. Restore its backup; the existing file has not been changed.')
         self.next_icon_check = 0
+        self.snapshot_folder = None
 
     def save(self):
         atomic_write(self.path, (json.dumps(self.state, indent=2) + "\n").encode())
@@ -94,8 +95,10 @@ class Companion:
         snapshot = scan(self.call)
         icons = cached_icons(snapshot['domains'], self.call)
         snapshot['icons'] = {domain: 'icons/' + domain + '.png' for domain in icons}
-        plugins = Path(subprocess.check_output([self.cli, 'plugins', 'path'], text=True).strip())
-        folder = plugins / 'ardia-search/page'
+        folder = self.snapshot_folder
+        if folder is None:
+            plugins = Path(subprocess.check_output([self.cli, 'plugins', 'path'], text=True).strip())
+            folder = plugins / 'ardia-search/page'
         if not folder.is_dir():
             raise ValueError('The installed manager page could not be found.')
         publish(snapshot, folder, icons)

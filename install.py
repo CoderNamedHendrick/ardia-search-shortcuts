@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Install, update, check or remove Ardia Search Shortcuts Manager on macOS."""
 import argparse
+import install_desktop
 import json
 import os
 from pathlib import Path
@@ -55,9 +56,36 @@ def preflight(cli):
     if version_tuple(installed_version) < version_tuple(manifest['requires']):
         raise ValueError(f'Ardia {manifest["requires"]} or newer is required; found {installed_version}.')
     run(['/usr/bin/python3', '-c', 'import sys; sys.exit(0 if sys.version_info >= (3,9) else 1)'], capture_output=True)
-    run([cli, 'call', 'plugins', '--json'], capture_output=True, timeout=15)
-    run([cli, 'plugins', 'check', str(ROOT / 'ardia-search')], capture_output=True, timeout=15)
+    native = supports_plugins(cli)
+    if native:
+        run([cli, 'plugins', 'check', str(ROOT / 'ardia-search')], capture_output=True, timeout=15)
+    else:
+        run(['/usr/bin/swiftc', '--version'], capture_output=True, timeout=30)
+        print('This Ardia build lacks plugin control. Using the local Mac app.')
     print(f'Checks passed: macOS, Ardia {installed_version}, Python {sys.version.split()[0]} and CLI control.', flush=True)
+    return native
+
+
+def supports_plugins(cli):
+    probe = subprocess.run([cli, 'call', 'plugins', '--json'], capture_output=True, text=True, timeout=15)
+    if probe.returncode == 0:
+        return True
+    detail = (probe.stderr or probe.stdout).strip()
+    if 'no method plugins' not in detail.lower() and 'unknown method' not in detail.lower():
+        raise ValueError(f'Open Ardia and enable CLI control. {detail}')
+    result = run([cli, 'call', 'search.engines', '--json'], capture_output=True, timeout=15)
+    if not isinstance(json.loads(result.stdout), list):
+        raise ValueError('Ardia returned an unsupported search engine list.')
+    return False
+
+
+def scan(folder=None):
+    print('Scanning local history for reusable search URLs…', flush=True)
+    try:
+        options = ['--output-dir', str(folder)] if folder else []
+        run([sys.executable, '-m', 'search_companion.discover', *options], cwd=ROOT)
+    except (subprocess.CalledProcessError, subprocess.TimeoutExpired):
+        print('Installation succeeded, but history scanning failed. Retry with Scan history in the manager.', flush=True)
 
 
 def main():
@@ -69,13 +97,21 @@ def main():
     cli = find_ardia()
     try:
         if args.uninstall:
+            if install_desktop.uninstall():
+                return
             run([sys.executable, str(ROOT / 'install_companion.py'), '--uninstall'])
             if cli:
                 run([cli, 'plugins', 'remove', 'ardia-search'])
             print('Launcher removed. Complete any removal prompt in Ardia. Native shortcuts and ownership data are retained.')
             return
-        preflight(cli)
+        native = preflight(cli)
         if args.check:
+            return
+        if not native:
+            version = json.loads((ROOT / 'ardia-search/plugin.json').read_text())['version']
+            install_desktop.install(version)
+            if not args.skip_scan:
+                scan(install_desktop.RUNTIME / 'page')
             return
         plugins = Path(subprocess.check_output([cli, 'plugins', 'path'], text=True).strip())
         if (plugins / 'ardia-search').exists():
@@ -104,14 +140,11 @@ def main():
             time.sleep(0.5)
         run([sys.executable, str(ROOT / 'install_companion.py')])
         if not args.skip_scan:
-            print('Scanning local history for reusable search URLs…', flush=True)
-            try:
-                run([sys.executable, '-m', 'search_companion.discover'], cwd=ROOT)
-            except (subprocess.CalledProcessError, subprocess.TimeoutExpired):
-                print('Installation succeeded, but history scanning failed. Retry with Scan history in the manager.', flush=True)
+            scan()
         print('Ready. Open ardia://ardia-search. When updating, restart Search Shortcuts in Ardia Settings → Plugins once.', flush=True)
     except (ValueError, OSError, KeyError, subprocess.SubprocessError, json.JSONDecodeError) as exc:
-        print(f'Setup stopped: {exc}', file=sys.stderr)
+        detail = getattr(exc, 'stderr', None)
+        print(f'Setup stopped: {detail.strip() if detail else exc}', file=sys.stderr)
         raise SystemExit(1)
 
 

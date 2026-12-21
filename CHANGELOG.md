@@ -1,5 +1,11 @@
 # Release notes
 
+## 0.1.2 — 21 December 2026
+
+- Install a local Mac manager when Ardia lacks plugin control, including Ardia 0.2.52.
+- Verify the manager can display the current shortcut list before replacing an installed app.
+- Keep the native plugin on supported builds and show CLI errors when Ardia is unreachable.
+
 ## 0.1.1 — 7 December 2026
 
 - Import compatible Arc shortcuts directly into Ardia, skipping existing shorthands.

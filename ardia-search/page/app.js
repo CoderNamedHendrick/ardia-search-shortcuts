@@ -45,7 +45,8 @@ function siteIcon(domain) {
   const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
   path.setAttribute('d', 'M3 12h18M12 3c-5 5-5 13 0 18M12 3c5 5 5 13 0 18');
   icon.append(circle, path);
-  if (domain && siteIcons[domain] === `icons/${domain}.png`) {
+  if (domain && (siteIcons[domain] === `icons/${domain}.png` ||
+      (window.ardia?.snapshot && siteIcons[domain]?.startsWith('data:image/png;base64,')))) {
     const image = document.createElement('img');
     image.src = siteIcons[domain]; image.alt = ''; image.width = 16; image.height = 16;
     image.addEventListener('error', () => image.replaceWith(icon), {once: true});
@@ -151,9 +152,14 @@ function usableQuery(domain, template) {
 async function loadDomains() {
   $('reload-domains').disabled = true;
   try {
-    const response = await fetch('history-domains.json', {cache: 'no-store'});
-    if (!response.ok) throw new Error('No snapshot');
-    const snapshot = await response.json();
+    let snapshot;
+    if (window.ardia?.snapshot) {
+      snapshot = await window.ardia.snapshot();
+    } else {
+      const response = await fetch('history-domains.json', {cache: 'no-store'});
+      if (!response.ok) throw new Error('No snapshot');
+      snapshot = await response.json();
+    }
     if (!Array.isArray(snapshot.domains) || !snapshot.domains.every(d => typeof d === 'string' && /^[a-z0-9.-]+$/i.test(d))) throw new Error('Invalid snapshot');
     siteIcons = snapshot.icons || {};
     const domains = [...new Set(snapshot.domains)].filter(domain => usableQuery(domain, snapshot.candidates?.[domain]?.url)).sort();

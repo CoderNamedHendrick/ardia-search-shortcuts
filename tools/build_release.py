@@ -16,6 +16,7 @@ from search_companion.release_support import PLUGIN_FILES, find_ardia
 
 RELEASE_FILES = (
     'README.md', 'LICENSE', 'CHANGELOG.md', 'PRIVACY.md', 'RELEASE_CHECKS.md',
+    'Manager.swift', 'install_desktop.py', 'search_companion/desktop.py', 'tests/test_desktop.py',
     'src/main.ts', 'docs/screenshots/search-shortcuts.png', 'docs/screenshots/activate-shortcut.png',
     'Install.command', 'Uninstall.command', 'install.py', 'install_companion.py',
     'search_companion/__init__.py', 'search_companion/companion.py', 'search_companion/discover.py',
@@ -99,7 +100,7 @@ def main():
         'name': 'Ardia Search Shortcuts Manager', 'version': version,
         'license': 'MIT', 'platform': 'macOS', 'minimumArdia': manifest['requires'],
         'testedArdia': '0.2.50', 'minimumPython': '3.9', 'format': 'source-plugin-zip',
-        'releaseDate': '2026-12-07',
+        'releaseDate': '2026-12-21',
     }, indent=2) + '\n').encode()
     checksums = ''.join(hashlib.sha256(payload[name]).hexdigest() + '  ' + name + '\n' for name in sorted(payload))
     output = ROOT / 'dist'
@@ -109,7 +110,7 @@ def main():
     # Store files without compression so different zlib versions produce identical ZIPs.
     with zipfile.ZipFile(temporary, 'w') as archive:
         for name, data in sorted({**payload, 'FILES.sha256': checksums.encode()}.items()):
-            info = zipfile.ZipInfo(prefix + '/' + name, date_time=(2026, 12, 7, 0, 0, 0))
+            info = zipfile.ZipInfo(prefix + '/' + name, date_time=(2026, 12, 21, 0, 0, 0))
             info.create_system = 3
             info.external_attr = (0o100755 if name.endswith('.command') else 0o100644) << 16
             archive.writestr(info, data)

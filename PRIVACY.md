@@ -6,7 +6,9 @@ When you select Scan history, or run the initial installer scan, the companion r
 
 Selecting **Import from Arc** reads active site-search definitions from a temporary snapshot of Arc’s Default profile. The database copy can include other Web Data tables. It stays in a private temporary directory and is deleted after reading. Compatible names, shorthands and URL templates are saved directly in Ardia and recorded in the companion’s private state. URL templates can contain personal account paths. The import skips existing shorthands and creates no file in Downloads.
 
-Data stays on your Mac:
+On Ardia builds without plugin control, the installer builds `~/Applications/Ardia Search Shortcuts.app` locally. It loads the bundled page in a private WebKit view and invokes the companion through local pipes. No HTTP server or new launch agent runs. The app uses the existing ownership state and stores its discovery snapshot and icons in `~/Library/Application Support/ArdiaSearchCompanion/page/`. Uninstalling the app retains that data and any earlier plugin installation.
+
+For the native plugin, data stays on your Mac:
 
 - The plugin's `page/history-domains.json` and `page/icons/` hold the generated discovery snapshot and icons.
 - `~/Library/Application Support/ArdiaSearchCompanion/` holds companion code, ownership state, operation receipts, an update backup and the local log.
