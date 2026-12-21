@@ -1,7 +1,8 @@
 # Release notes
 
-## 0.1.2 — 21 December 2026
+## 0.1.3 — 21 December 2026
 
+- Fix release checkout for SHA-256 repositories after the v0.1.2 build failed.
 - Install a local Mac manager when Ardia lacks plugin control, including Ardia 0.2.52.
 - Verify the manager can display the current shortcut list before replacing an installed app.
 - Keep the native plugin on supported builds and show CLI errors when Ardia is unreachable.

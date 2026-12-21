@@ -11,7 +11,7 @@ Inspired by Arc’s Site Search settings, this plugin brings keyword shortcuts t
 3. Run this command in Terminal. Select **Turn On** if Ardia prompts you.
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/CoderNamedHendrick/ardia-search-shortcuts/v0.1.2/install.sh | sh
+curl -fsSL https://raw.githubusercontent.com/CoderNamedHendrick/ardia-search-shortcuts/v0.1.3/install.sh | sh
 ```
 
 The installer verifies the release ZIP, sets up the companion and scans local history for search shortcuts. To defer the scan, replace `| sh` with `| sh -s -- --skip-scan`. To check requirements without installing, use `| sh -s -- --check`.
@@ -26,7 +26,7 @@ To update, quit the manager and rerun the latest install command. Restart the pl
 ## Uninstall
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/CoderNamedHendrick/ardia-search-shortcuts/v0.1.2/install.sh | sh -s -- --uninstall
+curl -fsSL https://raw.githubusercontent.com/CoderNamedHendrick/ardia-search-shortcuts/v0.1.3/install.sh | sh -s -- --uninstall
 ```
 
 For a local app install, quit the manager first. This removes the Mac app and leaves any older plugin installation untouched. For a native plugin install, complete any removal prompt in Ardia. Your native shortcuts and saved companion state are preserved.

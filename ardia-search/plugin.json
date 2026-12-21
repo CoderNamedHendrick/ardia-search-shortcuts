@@ -3,7 +3,7 @@
   "name": "ardia-search",
   "title": "Search Shortcuts",
   "description": "Discover site searches from history and manage address-bar shortcuts with an on-demand local companion.",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "requires": "0.2.50",
   "icon": "gearshape",
   "main": "main.js",

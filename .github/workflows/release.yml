@@ -10,9 +10,10 @@ jobs:
   release:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
+      - name: Clone the tag using the repository’s Git object format
+        run: |
+          git clone --depth 1 --single-branch --branch "$GITHUB_REF_NAME" "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git" .
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
       - name: Verify tag and installer versions
         run: |
           version=$(jq -er '.version' ardia-search/plugin.json)
