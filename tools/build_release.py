@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Build and inspect a reproducible, personal-data-free release ZIP."""
+import argparse
 import hashlib
 import json
 from pathlib import Path
@@ -45,7 +46,7 @@ def verify_native_install(extracted, data_dir):
             raise ValueError('Installed file differs from the release: ' + name)
 
 
-def verify_archive(path, prefix, payload):
+def verify_archive(path, prefix, payload, *, native=True):
     with zipfile.ZipFile(path) as archive:
         names = archive.namelist()
         expected = {prefix + '/' + name for name in payload} | {prefix + '/FILES.sha256'}
@@ -73,7 +74,8 @@ def verify_archive(path, prefix, payload):
         with tempfile.TemporaryDirectory(prefix='ardia-release-check-') as folder:
             archive.extractall(folder)
             extracted = Path(folder) / prefix
-            verify_native_install(extracted, Path(folder) / 'clean Ardia profile')
+            if native:
+                verify_native_install(extracted, Path(folder) / 'clean Ardia profile')
             for name in payload:
                 if name.endswith('.py'):
                     py_compile.compile(str(extracted / name), doraise=True)
@@ -81,6 +83,9 @@ def verify_archive(path, prefix, payload):
 
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--skip-native', action='store_true', help='Skip the Ardia CLI install check on hosted runners')
+    args = parser.parse_args()
     manifest = json.loads((ROOT / 'ardia-search/plugin.json').read_text())
     version = manifest['version']
     prefix = 'ardia-search-shortcuts-manager-' + version
@@ -101,14 +106,14 @@ def main():
     output.mkdir(exist_ok=True)
     destination = output / (prefix + '.zip')
     temporary = destination.with_suffix('.zip.tmp')
-    with zipfile.ZipFile(temporary, 'w', compression=zipfile.ZIP_DEFLATED, compresslevel=9) as archive:
+    # Store files without compression so different zlib versions produce identical ZIPs.
+    with zipfile.ZipFile(temporary, 'w') as archive:
         for name, data in sorted({**payload, 'FILES.sha256': checksums.encode()}.items()):
             info = zipfile.ZipInfo(prefix + '/' + name, date_time=(2026, 12, 7, 0, 0, 0))
             info.create_system = 3
             info.external_attr = (0o100755 if name.endswith('.command') else 0o100644) << 16
-            info.compress_type = zipfile.ZIP_DEFLATED
             archive.writestr(info, data)
-    verify_archive(temporary, prefix, payload)
+    verify_archive(temporary, prefix, payload, native=not args.skip_native)
     temporary.replace(destination)
     checksum = hashlib.sha256(destination.read_bytes()).hexdigest()
     (output / (destination.name + '.sha256')).write_text(checksum + '  ' + destination.name + '\n')

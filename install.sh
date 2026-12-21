@@ -4,7 +4,7 @@ install_release() (
     set -eu
     version=0.1.1
     package="ardia-search-shortcuts-manager-$version"
-    digest=85435df81c2adc6b3d1a03304fc56329e458c437b3a3c12c9d617a86e882f59c
+    digest=f7185e43375407d7b462a2931d17ef6b99764dfe73ccc672f6f527a5c0c3cc3d
     base="https://github.com/CoderNamedHendrick/ardia-search-shortcuts/releases/download/v$version"
     if [ "$(uname -s)" != Darwin ]; then
         echo 'Ardia Search Shortcuts requires macOS.' >&2

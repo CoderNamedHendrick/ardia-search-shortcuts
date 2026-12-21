@@ -6,13 +6,25 @@ Inspired by Arc’s Site Search settings, this plugin brings keyword shortcuts t
 
 ## Install
 
-On macOS, open Ardia 0.2.50 or later from Applications, enable its Command Line plugin and CLI control, and ensure `/usr/bin/python3` is Python 3.9 or later. Run this command in Terminal, then select **Turn On** in Ardia. The installer sets up the companion and scans local history. To defer the scan, append `-s -- --skip-scan` after `sh`.
+1. Open Ardia 0.2.50 or later from Applications on macOS. Enable the **Command Line** plugin and CLI control.
+2. Run `/usr/bin/python3 --version` in Terminal. You need Python 3.9 or later. If Xcode asks you to review its license, run `sudo xcodebuild -license` and follow the prompts before continuing.
+3. Run this command in Terminal, then select **Turn On** in Ardia.
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/CoderNamedHendrick/ardia-search-shortcuts/v0.1.1/install.sh | sh
 ```
 
-Open **Manage Search Shortcuts** from Ardia’s command bar or enter `ardia://ardia-search`. To update, run the new version’s curl command and restart Search Shortcuts in Ardia’s plugin settings. To uninstall, append `-s -- --uninstall` after `sh` in the command above. Your native shortcuts are preserved. [Release notes](CHANGELOG.md)
+The installer verifies the release ZIP, sets up the companion and scans local history for search shortcuts. To defer the scan, replace `| sh` with `| sh -s -- --skip-scan`. To check requirements without installing, use `| sh -s -- --check`.
+
+Open **Manage Search Shortcuts** from Ardia’s command bar or enter `ardia://ardia-search`. To update, run the install command from the latest README and restart Search Shortcuts in Ardia’s plugin settings. [Release notes](CHANGELOG.md)
+
+## Uninstall
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/CoderNamedHendrick/ardia-search-shortcuts/v0.1.1/install.sh | sh -s -- --uninstall
+```
+
+Complete any removal prompt in Ardia. This removes the companion launcher and asks Ardia to remove the plugin. Your native shortcuts and saved companion state are preserved.
 
 ## Screenshots
 

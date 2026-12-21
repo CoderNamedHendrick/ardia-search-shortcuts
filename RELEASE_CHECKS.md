@@ -23,4 +23,11 @@ Before a public announcement, verify the extracted release on a separate clean M
 
 This is a script/plugin ZIP, not a signed or notarized `.app` or `.pkg`. There is no app-store submission or publication in this preparation step.
 
-For curl installation, build the final ZIP, set the archive SHA-256 in the repository's top-level `install.sh`, and include that script in the version tag. The script is distributed from the tag, outside the ZIP it verifies. The README command becomes available when the public `v0.1.1` tag exists and its GitHub Release has the versioned ZIP attached.
+## Publish a release
+
+1. Update the manifest version, release metadata in `tools/build_release.py`, changelog, README URLs and installer version.
+2. Run `python3 tools/build_release.py` on macOS with Ardia installed. Copy the printed SHA-256 into `digest` in `install.sh`. The bootstrap is distributed outside the ZIP.
+3. Commit the changes and push a tag matching the manifest, such as `v0.1.1`. The Release workflow checks the tag, rebuilds the ZIP, runs the packaged tests and verifies the installer checksum before publishing the ZIP and checksum to GitHub Releases.
+4. Test the tagged curl command with `sh -s -- --check`.
+
+The hosted runner uses `--skip-native` because it lacks the Ardia CLI. Bridge tests also require ArdiaPluginHost. Keep the native checks in the local release process.
