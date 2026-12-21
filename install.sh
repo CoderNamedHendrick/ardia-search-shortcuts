@@ -1,10 +1,10 @@
 #!/bin/sh
-# Bootstrap for the v0.1.3 GitHub Release.
+# Bootstrap for the v0.2.0 GitHub Release.
 install_release() (
     set -eu
-    version=0.1.3
+    version=0.2.0
     package="ardia-search-shortcuts-manager-$version"
-    digest=45ef0dfa28b9d4afd5fb29ea9c087852a51b4df08ac1cca1ddafcd8eb0f1b072
+    digest=1f0a5805ddf66adb3a2a758f6fc8055b5299bc6a87003331848c9774e543bb45
     base="https://github.com/CoderNamedHendrick/ardia-search-shortcuts/releases/download/v$version"
     if [ "$(uname -s)" != Darwin ]; then
         echo 'Ardia Search Shortcuts requires macOS.' >&2

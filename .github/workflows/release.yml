@@ -21,8 +21,7 @@ jobs:
           test "$GITHUB_REF_NAME" = "v$version"
           grep -Fxq "    version=$version" install.sh
           sh -n install.sh
-          node --check ardia-search/main.js
-          node --check ardia-search/page/app.js
+          test "$(jq -er '.manifest' ardia-search/plugin.json)" = "3"
       - name: Build and test the release archive
         run: |
           python3 tools/build_release.py --skip-native

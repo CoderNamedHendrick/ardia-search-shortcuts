@@ -3,9 +3,9 @@ from pathlib import Path
 import sqlite3
 import tempfile
 import unittest
-from unittest.mock import patch
-from search_companion.companion import Companion
-from search_companion.export_arc import build_export, read_keywords, write_export
+import sys
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "ardia-search"))
+from arc import build_export, read_keywords, write_export
 
 
 class ArcExportTests(unittest.TestCase):
@@ -54,37 +54,3 @@ class ArcExportTests(unittest.TestCase):
         self.connection.commit()
         with self.assertRaisesRegex(ValueError, 'schema'):
             read_keywords(self.db)
-
-    def test_queued_export_is_idempotent_and_does_not_modify_searches(self):
-        client = Companion('unused', self.root / 'state.json')
-        with patch('search_companion.export_arc.DEFAULT_DATA_DIR', self.root), patch('search_companion.companion.Path.home', return_value=self.root), patch.object(client, 'call') as native:
-            operation = {'id': 'export-test', 'action': 'export-arc', 'data': {}}
-            result = client.execute(operation)
-            self.assertTrue(result['ok'])
-            self.assertTrue(result['exportedArc'])
-            self.assertEqual(client.execute(operation), result)
-            self.assertEqual(len(list((self.root / 'Downloads').glob('*.json'))), 1)
-            native.assert_not_called()
-
-    def test_direct_import_and_repeat_skip_existing(self):
-        client = Companion('unused', self.root / 'state.json')
-        engines = []
-        def native(method, value=None):
-            if method == 'search.engines':
-                return list(engines)
-            self.assertEqual(method, 'search.add')
-            engine = dict(value, id='github')
-            engines.append(engine)
-            return engine
-        operation = {'id': 'one', 'action': 'import-arc', 'data': {}}
-        with patch('search_companion.export_arc.DEFAULT_DATA_DIR', self.root), patch.object(client, 'call', side_effect=native):
-            result = client.execute(operation)
-            self.assertIn('Imported 1', result['message'])
-            self.assertIn('2 unsupported', result['message'])
-            self.assertEqual(client.execute(operation), result)
-            engines[0]['keyword'] = 'GITHUB-USER'
-            repeated = client.execute(dict(operation, id='two'))
-            self.assertIn('1 existing', repeated['message'])
-        self.assertEqual(len(engines), 1)
-        self.assertEqual(engines[0]['url'], 'https://github.com/search?q=%s&type=users')
-        self.assertIn('github', Companion('unused', client.path).state['managed'])

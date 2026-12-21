@@ -1,5 +1,12 @@
 # Release notes
 
+## 0.2.0 — 21 December 2026
+
+- Open the manager in Ardia 0.2.52 with Manifest 3 and the built-in browser API.
+- Restore the v0.1.1 layout, shared filtering, collapsible lists and activation dialog with native controls.
+- Retire the standalone app and launch agent. Preserve native shortcuts and migrate ownership data.
+- Run history discovery on demand. Only the installer and optional Arc reader need Python.
+
 ## 0.1.3 — 21 December 2026
 
 - Fix release checkout for SHA-256 repositories after the v0.1.2 build failed.

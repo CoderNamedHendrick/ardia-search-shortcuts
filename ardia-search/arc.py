@@ -120,3 +120,9 @@ def write_export(destination, payload, force=False):
             os.link(temporary, destination)
     finally:
         temporary.unlink(missing_ok=True)
+
+
+if __name__ == '__main__':
+    payload = build_export(DEFAULT_DATA_DIR, ['Default'])
+    print(json.dumps([{key: row[key] for key in ('name', 'keyword', 'url')}
+                      for row in payload['shortcuts'] if row['kind'] == 'site-search']))

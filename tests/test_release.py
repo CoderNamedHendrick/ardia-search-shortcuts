@@ -1,76 +1,56 @@
 import json
 from pathlib import Path
+import plistlib
 import tempfile
 import unittest
-from unittest.mock import patch
-
-from search_companion.companion import Companion
-from install import install_plugin
-from search_companion.release_support import PLUGIN_FILES, atomic_write, find_ardia
+from install import FILES, ROOT, install, validate
 
 
-class ReleaseTests(unittest.TestCase):
-    def test_clean_install_and_upgrade_preserve_generated_data(self):
-        with tempfile.TemporaryDirectory() as folder:
-            root = Path(folder)
-            source, destination = root / 'source', root / 'installed'
-            for name in PLUGIN_FILES:
-                path = source / name
-                path.parent.mkdir(parents=True, exist_ok=True)
-                path.write_text('release code')
-            (source / 'page/history-domains.json').write_text('PRIVATE SOURCE HISTORY')
-            install_plugin(source, destination)
-            self.assertFalse((destination / 'page/history-domains.json').exists())
-            snapshot = destination / 'page/history-domains.json'
-            snapshot.write_text('EXISTING USER HISTORY')
-            snapshot.chmod(0o644)
-            icons = destination / 'page/icons'
-            icons.mkdir(mode=0o755)
-            icon = icons / 'legacy.png'
-            icon.write_bytes(b'icon')
-            icon.chmod(0o644)
-            (source / 'page/app.js').write_text('updated release code')
-            install_plugin(source, destination)
-            self.assertEqual(snapshot.stat().st_mode & 0o777, 0o600)
-            self.assertEqual(icon.stat().st_mode & 0o777, 0o600)
-            self.assertEqual(icons.stat().st_mode & 0o777, 0o700)
-            self.assertEqual(snapshot.read_text(), 'EXISTING USER HISTORY')
-            self.assertEqual((destination / 'page/app.js').read_text(), 'updated release code')
+class MigrationTests(unittest.TestCase):
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.home = Path(temp.name)
+        self.plugin = self.home / '.config/ardia/plugins/ardia-search'
+        self.source = ROOT / 'ardia-search'
 
-    def test_atomic_write_replaces_link_without_touching_referent(self):
-        with tempfile.TemporaryDirectory() as folder:
-            original = Path(folder) / 'original'
-            original.write_bytes(b'original')
-            marker = Path(folder) / 'auto-launch.json'
-            marker.symlink_to(original)
-            atomic_write(marker, b'marker')
-            self.assertEqual(original.read_bytes(), b'original')
-            self.assertEqual(marker.read_bytes(), b'marker')
-            self.assertFalse(marker.is_symlink())
-            self.assertEqual(marker.stat().st_mode & 0o777, 0o600)
+    def test_install_update_remove(self):
+        for _ in range(2):
+            install(self.home, self.source)
+            self.assertEqual(sorted(str(p.relative_to(self.plugin)) for p in self.plugin.rglob('*') if p.is_file()), sorted(FILES))
+            manifest = validate(self.plugin)
+            self.assertEqual(manifest['contributes']['slots'][0]['key'], 'ardia-search/manage')
+        install(self.home, self.source, uninstall=True)
+        self.assertFalse(self.plugin.exists())
 
-    def test_finder_install_finds_cli_without_login_path(self):
-        with tempfile.TemporaryDirectory() as folder:
-            cli = Path(folder) / '.local/bin/ardia'
-            cli.parent.mkdir(parents=True)
-            cli.write_text('installed CLI')
-            with patch('search_companion.release_support.shutil.which', return_value=None), patch('search_companion.release_support.Path.home', return_value=Path(folder)):
-                self.assertEqual(find_ardia(), str(cli))
+    def test_migration(self):
+        self.plugin.mkdir(parents=True)
+        (self.plugin / 'plugin.json').write_text(json.dumps({'manifest': 2, 'name': 'ardia-search'}))
+        (self.plugin / 'private').write_text('snapshot')
+        support = self.home / 'Library/Application Support/ArdiaSearchCompanion'
+        support.mkdir(parents=True)
+        (support / 'state.json').write_text('ownership')
+        app = self.home / 'Applications/Ardia Search Shortcuts.app'
+        (app / 'Contents').mkdir(parents=True)
+        (app / 'Contents/Info.plist').write_bytes(plistlib.dumps({'CFBundleIdentifier':'local.ardia-search.manager'}))
+        install(self.home, self.source)
+        self.assertFalse(app.exists())
+        self.assertEqual((support / 'state.json').read_text(), 'ownership')
+        self.assertEqual(next(support.glob('previous-*/ardia-search/private')).read_text(), 'snapshot')
+        validate(self.plugin)
 
-    def test_invalid_state_is_not_overwritten(self):
-        with tempfile.TemporaryDirectory() as folder:
-            state = Path(folder) / 'state.json'
-            state.write_text('[]')
-            with self.assertRaises(ValueError):
-                Companion('unused', state)
-            self.assertEqual(state.read_text(), '[]')
+    def test_unrelated_app_and_plugin(self):
+        app = self.home / 'Applications/Ardia Search Shortcuts.app'
+        (app / 'Contents').mkdir(parents=True)
+        (app / 'Contents/Info.plist').write_bytes(plistlib.dumps({'CFBundleIdentifier':'another.app'}))
+        install(self.home, self.source)
+        self.assertTrue(app.exists())
+        (self.plugin / 'plugin.json').write_text('{}')
+        with self.assertRaises(ValueError):
+            install(self.home, self.source)
 
-    def test_history_scan_operation_does_not_change_native_searches(self):
-        with tempfile.TemporaryDirectory() as folder:
-            client = Companion('unused', Path(folder) / 'state.json')
-            with patch.object(client, 'scan_history', return_value={'ok': True, 'refreshDomains': True}) as scan, patch.object(client, 'call') as native:
-                result = client.execute({'id': 'scan-test', 'action': 'scan', 'data': {}})
-                self.assertTrue(result['refreshDomains'])
-                self.assertTrue(client.execute({'id': 'scan-test', 'action': 'scan', 'data': {}})['ok'])
-                scan.assert_called_once()
-                native.assert_not_called()
+    def test_linked_folder(self):
+        self.plugin.parent.mkdir(parents=True)
+        self.plugin.symlink_to(self.home)
+        with self.assertRaises(ValueError):
+            install(self.home, self.source)

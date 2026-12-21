@@ -12,30 +12,22 @@ import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from search_companion.release_support import PLUGIN_FILES, find_ardia
+from install import FILES as PLUGIN_FILES
 
 RELEASE_FILES = (
     'README.md', 'LICENSE', 'CHANGELOG.md', 'PRIVACY.md', 'RELEASE_CHECKS.md',
-    'Manager.swift', 'install_desktop.py', 'search_companion/desktop.py', 'tests/test_desktop.py',
-    'src/main.ts', 'docs/screenshots/search-shortcuts.png', 'docs/screenshots/activate-shortcut.png',
-    'Install.command', 'Uninstall.command', 'install.py', 'install_companion.py',
-    'search_companion/__init__.py', 'search_companion/companion.py', 'search_companion/discover.py',
-    'search_companion/release_support.py', 'search_companion/export_arc.py', 'tools/build_release.py',
-    'tests/test_bridge.py', 'tests/test_arc_export.py', 'tests/test_activation.py', 'tests/test_companion.py', 'tests/test_discovery.py', 'tests/test_release.py',
+    'docs/screenshots/search-shortcuts.png', 'docs/screenshots/activate-shortcut.png',
+    'Install.command', 'Uninstall.command', 'install.py', 'tools/build_release.py',
+    'tests/test_arc_export.py', 'tests/test_release.py', 'tests/model.mjs',
 ) + tuple('ardia-search/' + name for name in PLUGIN_FILES)
 
 
 def verify_native_install(extracted, data_dir):
-    cli = find_ardia()
-    if not cli:
-        raise ValueError('Release verification requires the Ardia CLI.')
-    options = ['--data-dir', str(data_dir)]
     source = extracted / 'ardia-search'
+    cli = 'ardia'
+    options = ['--data-dir', str(data_dir)]
     subprocess.run([cli, 'plugins', 'install', str(source), *options], check=True)
-    report = subprocess.check_output(
-        [cli, 'plugins', 'check', 'ardia-search', '--json', *options], text=True)
-    if not json.loads(report)['ok']:
-        raise ValueError('Ardia rejected the installed plugin.')
+    subprocess.run([cli, 'plugins', 'check', 'ardia-search', *options], check=True)
     plugin_root = subprocess.check_output([cli, 'plugins', 'path', *options], text=True).strip()
     installed = Path(plugin_root) / 'ardia-search'
     installed.resolve().relative_to(data_dir.resolve())
@@ -80,6 +72,7 @@ def verify_archive(path, prefix, payload, *, native=True):
             for name in payload:
                 if name.endswith('.py'):
                     py_compile.compile(str(extracted / name), doraise=True)
+            subprocess.run(['node', '--test', 'tests/model.mjs'], cwd=extracted, check=True)
             subprocess.run([sys.executable, '-m', 'unittest', 'discover', '-s', 'tests', '-q'], cwd=extracted, check=True)
 
 
@@ -98,8 +91,8 @@ def main():
         payload[name] = path.read_bytes()
     payload['release.json'] = (json.dumps({
         'name': 'Ardia Search Shortcuts Manager', 'version': version,
-        'license': 'MIT', 'platform': 'macOS', 'minimumArdia': manifest['requires'],
-        'testedArdia': '0.2.50', 'minimumPython': '3.9', 'format': 'source-plugin-zip',
+        'license': 'MIT', 'platform': 'macOS', 'minimumArdia': '0.2.52',
+        'testedArdia': '0.2.52', 'minimumPython': '3.9', 'format': 'source-plugin-zip',
         'releaseDate': '2026-12-21',
     }, indent=2) + '\n').encode()
     checksums = ''.join(hashlib.sha256(payload[name]).hexdigest() + '  ' + name + '\n' for name in sorted(payload))

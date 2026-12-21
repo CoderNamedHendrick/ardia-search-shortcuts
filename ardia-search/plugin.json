@@ -1,21 +1,34 @@
 {
-  "manifest": 2,
-  "name": "ardia-search",
-  "title": "Search Shortcuts",
-  "description": "Discover site searches from history and manage address-bar shortcuts with an on-demand local companion.",
-  "version": "0.1.3",
-  "requires": "0.2.50",
-  "icon": "gearshape",
-  "main": "main.js",
-  "activationEvents": ["onStartupFinished"],
-  "permissions": {"storage": true},
+  "manifest": 3,
+  "id": "ardia-search",
+  "name": "Search Shortcuts",
+  "version": "0.2.0",
+  "description": "Manage address-bar shortcuts, discover search URLs from local history and import from Arc.",
+  "main": "main.ts",
+  "capabilities": {
+    "chrome": true,
+    "uiOverrides": true,
+    "tabs": true,
+    "browser": true,
+    "fs": true,
+    "process": [
+      "/usr/bin/python3"
+    ]
+  },
   "contributes": {
-    "commands": [{"name": "manage", "title": "Manage Search Shortcuts", "icon": "gearshape", "open": "tab"}],
-    "panels": [{"id": "default", "title": "Search Shortcuts", "icon": "gearshape", "mode": "tab", "file": "page/index.html"}],
-    "tools": [
-      {"name": "poll", "title": "Sync search companion", "description": "Local companion synchronizes native searches and receives a queued page action."},
-      {"name": "complete", "title": "Complete search action", "description": "Local companion reports the result of a queued page action."},
-      {"name": "diagnostics", "title": "Search manager diagnostics", "description": "Read connection state and pending actions."}
+    "commands": [
+      {
+        "id": "ardia-search.manage",
+        "title": "Manage Search Shortcuts"
+      }
+    ],
+    "slots": [
+      {
+        "slot": "page.root",
+        "key": "ardia-search/manage",
+        "mode": "replace",
+        "view": "manager.tsx"
+      }
     ]
   }
 }
